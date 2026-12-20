@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: student-leave-permission
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: student-leave-db
+          property: connectionString
+      - key: ADMIN_EMAIL
+        value: admin@college.com
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: student-leave-db
+    plan: free

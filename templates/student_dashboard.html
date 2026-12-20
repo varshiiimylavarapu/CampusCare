@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Student dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><span class="eyebrow">STUDENT PORTAL</span><h1>Good day, {{ current_user.name.split()[0] }} <span class="wave">✦</span></h1><p class="muted">Your requests, all in one place.</p></div><div class="id-chip"><small>STUDENT ID</small><strong>{{ current_user.public_id }}</strong></div></div>
+<div class="stats-grid three">
+ <div class="stat-card"><span class="stat-icon blue">▤</span><div><small>Total requests</small><strong>{{ requests_list|length }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon amber">◷</span><div><small>Pending</small><strong>{{ requests_list|selectattr('status','equalto','Pending')|list|length }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon green">✓</span><div><small>Approved</small><strong>{{ requests_list|selectattr('status','equalto','Approved')|list|length }}</strong></div></div>
+</div>
+<div class="section-heading"><div><h2>Apply for a request</h2><p class="muted">Choose the form that matches your need.</p></div></div>
+<div class="action-cards">
+ <a class="action-card" href="{{ url_for('apply_request',kind='leave') }}"><span class="action-icon lavender">▣</span><div><h3>Leave application</h3><p>Apply for one or more days away from college.</p><b>Apply for leave <span>→</span></b></div></a>
+ <a class="action-card" href="{{ url_for('apply_request',kind='permission') }}"><span class="action-icon peach">◷</span><div><h3>Permission request</h3><p>Request permission for a specific time period.</p><b>Request permission <span>→</span></b></div></a>
+</div>
+<div class="section-heading"><div><h2>My request history</h2><p class="muted">Track every leave and permission request.</p></div></div>
+<div class="table-card">
+ {% if requests_list %}<div class="table-scroll"><table><thead><tr><th>Request ID</th><th>Type</th><th>Dates</th><th>Assigned faculty</th><th>Status</th><th>Faculty remark</th></tr></thead><tbody>
+ {% for r in requests_list %}<tr><td class="mono">{{ r.request_code }}</td><td>{{ r.request_type }}</td><td>{{ r.from_date.strftime('%d %b %Y') }}{% if r.to_date != r.from_date %} – {{ r.to_date.strftime('%d %b %Y') }}{% endif %}</td><td>{{ r.faculty.name if r.faculty else 'Not assigned' }}</td><td><span class="status {{ r.status|lower }}">{{ r.status }}</span></td><td>{{ r.faculty_remark or '—' }}</td></tr>{% endfor %}
+ </tbody></table></div>{% else %}<div class="empty-state"><span>▤</span><h3>No requests yet</h3><p>Your leave and permission history will appear here.</p></div>{% endif %}
+</div>
+{% endblock %}

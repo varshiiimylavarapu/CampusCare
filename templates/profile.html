@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="section-heading page-heading"><div><span class="eyebrow">ACCOUNT</span><h1>My profile</h1><p class="muted">Your registered account details.</p></div></div>
+<div class="profile-card"><div class="profile-cover"></div><div class="profile-body"><span class="avatar profile-avatar">{{ user.name[:1]|upper }}</span><h2>{{ user.name }}</h2><span class="role-pill {{ user.role }}">{{ user.role|title }}</span><div class="profile-grid">
+<div><small>CampusCare ID</small><strong>{{ user.public_id }}</strong></div><div><small>Email</small><strong>{{ user.email }}</strong></div><div><small>Mobile number</small><strong>{{ user.phone }}</strong></div><div><small>Department</small><strong>{{ user.department }}</strong></div><div><small>Year / Section</small><strong>{{ user.year or '—' }} / {{ user.section or '—' }}</strong></div><div><small>Register number</small><strong>{{ user.register_number or '—' }}</strong></div>
+{% if user.role == 'student' %}<div><small>Assigned faculty</small><strong>{{ user.assigned_faculty.name if user.assigned_faculty else 'Not assigned' }}</strong></div>{% endif %}
+</div></div></div>
+{% endblock %}

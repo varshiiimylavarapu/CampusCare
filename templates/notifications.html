@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="section-heading page-heading"><div><span class="eyebrow">UPDATES</span><h1>Notifications</h1><p class="muted">Stay updated on requests and account activity.</p></div></div>
+<div class="notice-list">{% for n in items %}<div class="notice-item"><span class="notice-icon">♧</span><div><strong>{{ n.title }}</strong><p>{{ n.message }}</p><small>{{ n.created_at.strftime('%d %b %Y, %I:%M %p') }}</small></div></div>{% else %}<div class="empty-state"><span>♧</span><h3>No notifications</h3><p>Updates will appear here.</p></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-card register-card">
+ <a class="back-link" href="{{ url_for('login') }}">← Back to login</a>
+ <span class="eyebrow">GET STARTED</span><h1>Create your account</h1><p class="muted">Register as a student or faculty member.</p>
+ <form method="post" class="form-stack" id="registerForm">
+  <div class="role-switch"><label><input type="radio" name="role" value="student" checked onchange="setRole()"><span>Student</span></label><label><input type="radio" name="role" value="faculty" onchange="setRole()"><span>Faculty</span></label></div>
+  <div class="two-col">
+   <label>Full name<input name="name" placeholder="Your full name" required></label>
+   <label>Email address<input name="email" type="email" placeholder="you@college.edu" required></label>
+   <label>Mobile number<input name="phone" type="tel" pattern="[0-9+ -]{10,15}" placeholder="10-digit mobile number" required></label>
+   <label>Department<select name="department" id="department" required><option value="">Select department</option><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>AI & DS</option><option>Other</option></select></label>
+   <label id="registerNumberField">Register number<input name="register_number" id="registerNumber" placeholder="e.g. 23A91A0501"></label>
+   <label>Year<select name="year" id="year" required><option value="">Select year</option><option value="1st Year">1st Year</option><option value="2nd Year">2nd Year</option><option value="3rd Year">3rd Year</option><option value="4th Year">4th Year</option></select></label>
+   <label>Section<select name="section" id="section" required><option value="">Select section</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+   <label class="span-two">Password<div class="password-wrap"><input id="registerPassword" name="password" type="password" minlength="6" placeholder="Create a password (min. 6 characters)" required><button type="button" class="show-pass" onclick="togglePassword('registerPassword',this)">◉</button></div></label>
+  </div>
+  <div id="facultySelectWrap">
+   <label>Assigned faculty <select name="faculty_id" id="facultySelect"><option value="">Choose department, year and section first</option></select></label>
+   <p class="field-hint">Only faculty matching the selected department, year and section will appear.</p>
+  </div>
+  <button class="btn primary full">Create account <span>→</span></button>
+ </form>
+ <p class="auth-foot">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+</div>
+<script>
+function setRole(){
+ const role=document.querySelector('input[name="role"]:checked').value;
+ const isStudent=role==='student';
+ document.getElementById('registerNumberField').classList.toggle('hidden',!isStudent);
+ document.getElementById('registerNumber').required=isStudent;
+ document.getElementById('facultySelectWrap').classList.toggle('hidden',!isStudent);
+ loadFaculty();
+}
+async function loadFaculty(){
+ const role=document.querySelector('input[name="role"]:checked').value;
+ if(role!=='student') return;
+ const dept=document.getElementById('department').value, year=document.getElementById('year').value, section=document.getElementById('section').value;
+ const select=document.getElementById('facultySelect');
+ select.innerHTML='<option value="">Loading matching faculty...</option>';
+ if(!dept||!year||!section){select.innerHTML='<option value="">Choose department, year and section first</option>';return;}
+ const response=await fetch(`/api/faculty?department=${encodeURIComponent(dept)}&year=${encodeURIComponent(year)}&section=${encodeURIComponent(section)}`);
+ const list=await response.json();
+ select.innerHTML=list.length?'<option value="">Select assigned faculty</option>':'<option value="">No matching faculty registered yet</option>';
+ list.forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=`${f.name} (${f.public_id})`;select.appendChild(o);});
+}
+['department','year','section'].forEach(id=>document.getElementById(id).addEventListener('change',loadFaculty));
+setRole();
+</script>
+{% endblock %}

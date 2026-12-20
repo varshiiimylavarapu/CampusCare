@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CampusCare{% endblock %} | CampusCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if current_user %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Care</span></span></a>
+    <div class="top-actions">
+      <a class="icon-link notification-link" href="{{ url_for('notifications') }}" aria-label="Notifications">♧{% if unread_count %}<i class="dot">{{ unread_count }}</i>{% endif %}</a>
+      <div class="profile-menu">
+        <button class="profile-trigger" type="button" onclick="this.parentElement.classList.toggle('open')"><span class="avatar">{{ current_user.name[:1]|upper }}</span><span class="profile-name">{{ current_user.name.split()[0] }}</span><span class="chevron">⌄</span></button>
+        <div class="dropdown">
+          <a href="{{ url_for('profile') }}">♙ &nbsp; Profile</a>
+          <a href="{{ url_for('notifications') }}">♧ &nbsp; Notifications{% if unread_count %} <b class="count">{{ unread_count }}</b>{% endif %}</a>
+          <a href="{{ url_for('logout') }}">↪ &nbsp; Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+  <main class="{% if current_user %}main-shell{% else %}auth-shell{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}<button onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

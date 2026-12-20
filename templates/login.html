@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Login{% endblock %}
+{% block content %}
+<div class="auth-card login-card">
+  <div class="auth-brand"><span class="brand-mark large">C</span><div><h1>CampusCare</h1><p>Leave & Permission Management</p></div></div>
+  <div class="auth-heading"><h2>Welcome back</h2><p>Sign in to continue to your dashboard.</p></div>
+  <form method="post" class="form-stack">
+    <label>Email address<input type="email" name="email" placeholder="you@college.edu" required autocomplete="username"></label>
+    <label>Password<div class="password-wrap"><input id="loginPassword" type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"><button type="button" class="show-pass" onclick="togglePassword('loginPassword',this)" aria-label="Show password">◉</button></div></label>
+    <div class="form-between"><span></span><button class="text-button" type="button" onclick="openForgot()">Forgot password?</button></div>
+    <button class="btn primary full">Sign in <span>→</span></button>
+  </form>
+  <p class="auth-foot">New to CampusCare? <a href="{{ url_for('register') }}">Create an account</a></p>
+  <div class="demo-note">Mini-project demo · Student / Faculty / Admin portal</div>
+</div>
+
+<div class="modal-backdrop" id="forgotModal">
+ <div class="modal">
+  <button class="modal-close" onclick="closeForgot()">×</button>
+  <span class="eyebrow">ACCOUNT RECOVERY</span><h2>Reset your password</h2><p class="muted">Enter your registered email to generate a demo OTP.</p>
+  <div id="forgotStepOne">
+   <label>Email address<input id="resetEmail" type="email" placeholder="you@college.edu"></label>
+   <button class="btn primary full mt" onclick="requestOtp()">Generate OTP</button>
+  </div>
+  <div id="otpArea" class="hidden">
+   <div class="otp-demo" id="otpDemo"></div>
+   <label>6-digit OTP<input id="resetOtp" inputmode="numeric" maxlength="6" placeholder="Enter OTP"></label>
+   <label>New password<div class="password-wrap"><input id="newPassword" type="password" placeholder="At least 6 characters"><button type="button" class="show-pass" onclick="togglePassword('newPassword',this)">◉</button></div></label>
+   <button class="btn primary full mt" onclick="submitReset()">Update password</button>
+  </div>
+  <p class="inline-message" id="resetMessage"></p>
+ </div>
+</div>
+{% endblock %}

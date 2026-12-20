@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><span class="eyebrow">ADMINISTRATION</span><h1>System overview</h1><p class="muted">Manage accounts and monitor all student requests.</p></div><div class="admin-tag">ADMIN CONTROL PANEL</div></div>
+<div class="stats-grid four">
+ <div class="stat-card"><span class="stat-icon blue">♙</span><div><small>Students</small><strong>{{ stats.students }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon violet">♧</span><div><small>Faculty</small><strong>{{ stats.faculty }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon amber">▤</span><div><small>Total requests</small><strong>{{ stats.requests }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon red">◷</span><div><small>Pending</small><strong>{{ stats.pending }}</strong></div></div>
+</div>
+<div class="section-heading"><div><h2>Account management</h2><p class="muted">View registered students and faculty. Delete accounts when required.</p></div></div>
+<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Name / Email</th><th>Role</th><th>Generated ID</th><th>Department</th><th>Year / Section</th><th>Register no.</th><th>Action</th></tr></thead><tbody>
+{% for u in users %}<tr><td><strong>{{ u.name }}</strong><small class="subline">{{ u.email }} · {{ u.phone }}</small></td><td><span class="role-pill {{ u.role }}">{{ u.role|title }}</span></td><td class="mono">{{ u.public_id }}</td><td>{{ u.department }}</td><td>{{ u.year or '—' }} / {{ u.section or '—' }}</td><td>{{ u.register_number or '—' }}</td><td><form method="post" action="{{ url_for('delete_user',user_id=u.id) }}" onsubmit="return confirm('Delete this account? This action cannot be undone.')"><button class="btn tiny danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="7" class="empty-cell">No registered accounts.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="section-heading"><div><h2>All request reports</h2><p class="muted">Complete audit view of student submissions and faculty decisions.</p></div></div>
+<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Request ID</th><th>Student</th><th>Faculty</th><th>Type</th><th>Submitted</th><th>Reason</th><th>Decision</th><th>Remark</th></tr></thead><tbody>
+{% for r in requests_list %}<tr><td class="mono">{{ r.request_code }}</td><td><strong>{{ r.student.name }}</strong><small class="subline">{{ r.student.public_id }}</small></td><td>{{ r.faculty.name if r.faculty else 'Faculty account removed' }}</td><td>{{ r.request_type }}</td><td>{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</td><td class="reason-cell">{{ r.reason }}</td><td><span class="status {{ r.status|lower }}">{{ r.status }}</span>{% if r.reviewed_at %}<small class="subline">{{ r.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}</small>{% endif %}</td><td>{{ r.faculty_remark or '—' }}</td></tr>{% else %}<tr><td colspan="8" class="empty-cell">No reports available yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

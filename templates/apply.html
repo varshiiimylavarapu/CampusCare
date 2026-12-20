@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ kind }} application{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('student_dashboard') }}">← Back to dashboard</a>
+<div class="form-page">
+ <div class="form-intro"><span class="eyebrow">STUDENT REQUEST</span><h1>{{ kind }} application</h1><p class="muted">Your request will be sent directly to your assigned faculty member.</p><div class="assigned-box"><span class="avatar small">{{ current_user.assigned_faculty.name[:1]|upper }}</span><div><small>ASSIGNED FACULTY</small><strong>{{ current_user.assigned_faculty.name }}</strong><span>{{ current_user.assigned_faculty.public_id }}</span></div></div></div>
+ <form method="post" class="panel form-stack">
+  <div class="two-col">
+   <label>From date<input type="date" name="from_date" min="{{ today }}" required></label>
+   <label>To date<input type="date" name="to_date" min="{{ today }}" required></label>
+   {% if kind == 'Permission' %}
+   <label>From time<input type="time" name="from_time" required></label>
+   <label>To time<input type="time" name="to_time" required></label>
+   {% endif %}
+   <label class="span-two">Reason for {{ kind|lower }}<textarea name="reason" rows="5" placeholder="Briefly explain the reason for your request..." required></textarea></label>
+  </div>
+  <div class="form-actions"><a class="btn secondary" href="{{ url_for('student_dashboard') }}">Cancel</a><button class="btn primary">Submit {{ kind }} request <span>→</span></button></div>
+ </form>
+</div>
+{% endblock %}

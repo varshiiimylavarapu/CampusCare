@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Faculty dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><span class="eyebrow">FACULTY PORTAL</span><h1>Welcome, {{ current_user.name.split()[0] }}</h1><p class="muted">Review student applications and manage your assigned students.</p></div><div class="id-chip"><small>FACULTY ID</small><strong>{{ current_user.public_id }}</strong></div></div>
+<div class="stats-grid three">
+ <div class="stat-card"><span class="stat-icon blue">▤</span><div><small>Assigned students</small><strong>{{ students|length }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon amber">◷</span><div><small>Pending requests</small><strong>{{ requests_list|selectattr('status','equalto','Pending')|list|length }}</strong></div></div>
+ <div class="stat-card"><span class="stat-icon green">✓</span><div><small>Reviewed requests</small><strong>{{ requests_list|rejectattr('status','equalto','Pending')|list|length }}</strong></div></div>
+</div>
+<div class="section-heading"><div><h2>Student applications</h2><p class="muted">Approve or reject requests submitted by your assigned students.</p></div></div>
+<div class="table-card">
+ {% if requests_list %}<div class="table-scroll"><table><thead><tr><th>Student</th><th>Request</th><th>Dates / time</th><th>Reason</th><th>Status</th><th>Review action</th></tr></thead><tbody>
+ {% for r in requests_list %}<tr><td><strong>{{ r.student.name }}</strong><small class="subline">{{ r.student.public_id }}</small></td><td>{{ r.request_type }}<small class="subline mono">{{ r.request_code }}</small></td><td>{{ r.from_date.strftime('%d %b %Y') }} – {{ r.to_date.strftime('%d %b %Y') }}{% if r.from_time %}<small class="subline">{{ r.from_time }} – {{ r.to_time }}</small>{% endif %}</td><td class="reason-cell">{{ r.reason }}</td><td><span class="status {{ r.status|lower }}">{{ r.status }}</span></td><td>{% if r.status == 'Pending' %}<form class="review-form" method="post" action="{{ url_for('review_request',request_id=r.id) }}"><input name="remark" placeholder="Optional remark"><div><button class="btn tiny approve" name="status" value="Approved">Approve</button><button class="btn tiny reject" name="status" value="Rejected">Reject</button></div></form>{% else %}<small>{{ r.reviewed_at.strftime('%d %b %Y') if r.reviewed_at else '' }}{% if r.faculty_remark %}<br>{{ r.faculty_remark }}{% endif %}</small>{% endif %}</td></tr>{% endfor %}
+ </tbody></table></div>{% else %}<div class="empty-state"><span>♧</span><h3>All caught up</h3><p>New student requests will appear here.</p></div>{% endif %}
+</div>
+<div class="section-heading"><div><h2>My assigned students</h2><p class="muted">Students linked to your department, year and section.</p></div></div>
+<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Register number</th><th>Department</th><th>Year / Section</th><th>Email</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.name }}</td><td class="mono">{{ s.public_id }}</td><td>{{ s.register_number }}</td><td>{{ s.department }}</td><td>{{ s.year }} / {{ s.section }}</td><td>{{ s.email }}</td></tr>{% else %}<tr><td colspan="6" class="empty-cell">No students assigned yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
